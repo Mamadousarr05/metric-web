@@ -1,7 +1,10 @@
 import { Injectable } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { environment } from "src/environments/environment.prod";
+import { SectionView } from "../METRIC/models/SectionView";
+import { AuthService } from "../pages/auth/auth.service";
+import { CookieService } from "ngx-cookie-service";
 @Injectable()
 export class metricService {
   //prod
@@ -11,10 +14,31 @@ export class metricService {
   //serverURL = "http://127.0.0.1:3009/";
   serverURL =environment.serverURLMETRIC;
 
-  constructor(private httpClient: HttpClient, private router: Router) {}
+  currentUser: any;
+  sectionViews: any;
+  constructor(
+    private httpClient: HttpClient,
+     private router: Router,
+     private authService: AuthService,
+     private cookieService: CookieService,
+  ) {}
 
-  download(file) {
-    window.open(`${this.serverURL}` + "filesReporting/" + file, "_blank");
+  download(file: string) {
+    const url = `${this.serverURL}filesReporting/${file}`;
+  
+    this.httpClient.get(url, { responseType: 'blob' }).subscribe({
+      next: (response) => {
+        const blob = new Blob([response], { type: 'application/octet-stream' });
+        const link = document.createElement('a');
+        link.href = window.URL.createObjectURL(blob);
+        link.download = file;
+        link.click();
+      },
+      error: (err) => {
+        console.error('Erreur lors du téléchargement : ', err);
+        alert('Une erreur est survenue. Vérifiez votre connexion ou vos autorisations.');
+      },
+    });
   }
 
   downloadById(fileId) {
@@ -68,5 +92,58 @@ export class metricService {
     link.rel = "stylesheet";
     link.href = href;
     renderer.appendChild(document.head, link);
+  }
+
+  getCurrentUser() {
+    const user: any = this.authService.getCurrentAccount();
+    if (user == null) {
+      return null;
+    } else {
+      const accountRoles = this.authService.getAccountRoles();
+      if (accountRoles.length != 0) {
+        user.jambarRoles = accountRoles;
+        const accessToken = this.authService.getToken();
+        if (accessToken && accessToken.length > 0) {
+          user.accessToken = accessToken;
+        } else {
+          return null;
+        }
+        const accountSectionsString = this.cookieService.get("accountSections");
+        const accountSections = JSON.parse(accountSectionsString || "[]");
+        user.accountSections = accountSections;
+        return user;
+      } else {
+        return null;
+      }
+    }
+  }
+
+  getSectionViews(roles: string[]) {
+    let sectionViews = new SectionView(
+      false,
+      false,
+      false
+     
+    );
+
+    if (roles.includes("ROLE_METRIC_ADMIN")) {
+      sectionViews.metricAdmin = true;
+    }
+
+    if (roles.includes("ROLE_METRIC_ANIMATEUR")) {
+      sectionViews.metricAnimateur = true;
+    }
+    if (roles.includes("ROLE_METRIC_MANAGER")) {
+      sectionViews.metricManager = true;
+    }
+
+    return sectionViews;
+  }
+
+  getRolesUserConnect() {
+    this.currentUser = this.getCurrentUser();
+    if (this.currentUser && this.currentUser.jambarRoles) {
+      this.sectionViews = this.getSectionViews(this.currentUser.jambarRoles);
+    }
   }
 }

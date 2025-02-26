@@ -83,14 +83,15 @@ export class DetailsTBComponent implements OnInit {
 
     const tbId = this.activatedroute.snapshot.paramMap.get("tbId");
 
-    this.jambarsService.get("/Accounts", true).subscribe(
+    this.jambarsService.get("jambars/utilisateurs", true).subscribe(
       (res) => {
         // console.log("jambars");
         // console.log(res);
 
-        res.forEach((element: any) => {
+        res.data.forEach((element: any) => {
           element.nomComplet = element.prenom + " " + element.nom;
           this.jambarsUsers.push(element);
+          console.log("USER NOM :::",element)
         });
       },
       (err) => {
@@ -322,7 +323,7 @@ export class DetailsTBComponent implements OnInit {
       externeDRPS: true,
       serveurUrl: this.metricService.serverURL,
     };
-    this.metricService.post(`/construct-tb`, tbInfos).subscribe(
+    this.metricService.post(`construct-tb`, tbInfos).subscribe(
       (res: any) => {
         // console.log("TB DATA fghjklmù");
         // console.log("res");

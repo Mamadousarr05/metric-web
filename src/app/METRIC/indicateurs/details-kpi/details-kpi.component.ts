@@ -70,6 +70,7 @@ export class DetailsKpiComponent implements OnInit {
 
   indicateurId: any;
 
+  
   views = [
     { id: "METRIC_ADMIN_VIEW", bool: true },
     { id: "METRIC_ANIMATEUR_VIEW", bool: true },
@@ -84,6 +85,8 @@ export class DetailsKpiComponent implements OnInit {
   formDataFiles: FormData = new FormData();
 
   superUsers: any[];
+  sectionViews: any;
+  currentUser: any;
 
   constructor(
     private activatedRoute: ActivatedRoute,
@@ -121,6 +124,8 @@ export class DetailsKpiComponent implements OnInit {
   }
 
   ngOnInit() {
+this.getRolesUserConnect();
+
     this.userConnected.roles = this.authService.getAccountRoles();
 
     let roles = [];
@@ -282,6 +287,14 @@ export class DetailsKpiComponent implements OnInit {
     };
   }
 
+  getRolesUserConnect() {
+    this.currentUser = this.metricService.getCurrentUser();
+    if (this.currentUser && this.currentUser.jambarRoles) {
+      this.sectionViews = this.metricService.getSectionViews(
+        this.currentUser.jambarRoles
+      );
+    }
+  }
   updateSaisie(saisieId, suiviMensuel: any) {
     suiviMensuel.jambarUsers = this.jambarUsers;
     suiviMensuel.initiateurPA = this.userConnected;

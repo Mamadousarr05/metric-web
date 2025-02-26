@@ -11,7 +11,7 @@
   </div>
   <div class="col-md-4 text-right">
     <button
-      [hidden]="views[0].bool"
+    *ngIf="sectionViews.metricAdmin"
       class="btn btn-outline-primary"
       data-toggle="modal"
       data-target="#addTbModal">
@@ -168,7 +168,7 @@
   <!-- fin tb structure drps -->
 
   <!-- début tb spéciaux -->
-  <div class="col-md-12" [hidden]="views[0].bool">
+  <div class="col-md-12" *ngIf="sectionViews.metricAdmin">
     <div class="card">
       <div class="card-header card-header-primary card-header-icon">
         <div class="card-text">

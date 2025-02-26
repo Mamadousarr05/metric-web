@@ -72,6 +72,8 @@ export class TableauDeBordComponent implements OnInit {
   origines: any = [];
   showStructureIndicateurs = false;
   reportingNotReady = true;
+  sectionViews: any;
+  currentUser: any;
 
   views = [
     { id: "METRIC_ADMIN_VIEW", bool: true },
@@ -114,6 +116,8 @@ export class TableauDeBordComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.getRolesUserConnect();
+
     this.userConnecte.roles = this.authService.getAccountRoles();
 
     this.dtOptions = {
@@ -242,7 +246,14 @@ export class TableauDeBordComponent implements OnInit {
         this.origines = res;
       });
   }
-
+  getRolesUserConnect() {
+    this.currentUser = this.metricService.getCurrentUser();
+    if (this.currentUser && this.currentUser.jambarRoles) {
+      this.sectionViews = this.metricService.getSectionViews(
+        this.currentUser.jambarRoles
+      );
+    }
+  }
   anneeReportingChange(valeur) {
     this.anneeFormFielDisabled = true;
     this.anneeReporting = valeur;

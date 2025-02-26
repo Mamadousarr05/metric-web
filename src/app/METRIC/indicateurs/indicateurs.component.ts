@@ -117,6 +117,7 @@ export class IndicateursComponent implements OnInit, OnDestroy {
 
   selectedFile: File | null;
   event: any = null;
+  sectionViews: any;
   views = [
     { id: "METRIC_ADMIN_VIEW", bool: true },
     { id: "METRIC_ANIMATEUR_VIEW", bool: true },
@@ -124,6 +125,7 @@ export class IndicateursComponent implements OnInit, OnDestroy {
   ];
 
   superUsers: any[];
+  currentUser:any;
   constructor(
     private fb: FormBuilder,
 
@@ -194,8 +196,10 @@ export class IndicateursComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.getRolesUserConnect();
+
+
     this.userConnected.roles = this.authService.getAccountRoles();
-console.log("USER::::"+this.userConnected.roles)
     if (
       !this.userConnected.roles.includes("ROLE_METRIC_ADMIN") &&
       !this.userConnected.roles.includes("ROLE_ADMIN") &&
@@ -374,6 +378,14 @@ console.log("USER::::"+this.userConnected.roles)
     }
   }
 
+  getRolesUserConnect() {
+    this.currentUser = this.metricService.getCurrentUser();
+    if (this.currentUser && this.currentUser.jambarRoles) {
+      this.sectionViews = this.metricService.getSectionViews(
+        this.currentUser.jambarRoles
+      );
+    }
+  }
   onAnnneReconductionSelect(anneeReconduction: any) {
     this.getIndicateursAReconduire(anneeReconduction.id);
   }

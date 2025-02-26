@@ -10,4 +10,6 @@ export const environment = {
   metricPath: "https://metric.jambars.orange-sonatel.com/",
   serverURLjambarlocale:"http://localhost:3001/api/",
   serverURLMETRIClocal : "http://127.0.0.1:3009/",
+  serverURLMETRIC: "/api/metric/",
+
 };

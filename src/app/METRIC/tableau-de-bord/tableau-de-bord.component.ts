@@ -18,6 +18,7 @@ import { AuthService } from "src/app/pages/auth/auth.service";
 })
 export class TableauDeBordComponent implements OnInit {
   dtTriggerStructure: Subject<any> = new Subject();
+  dtTrigger: Subject<any> = new Subject<any>();
 
   tbId: any;
   tb: any = {};
@@ -120,7 +121,7 @@ export class TableauDeBordComponent implements OnInit {
 
     this.userConnecte.roles = this.authService.getAccountRoles();
 
-    this.dtOptions = {
+    const language = {
       pagingType: "full_numbers",
       pageLength: 24,
       language: {
@@ -167,7 +168,33 @@ export class TableauDeBordComponent implements OnInit {
         },
       ],
     };
+    const buttonsA = [
+      {
+        extend: "copy",
+        text: '<i class="material-icons">file_copy</i> Copier',
+        titleAttr: "Copier",
+      },
+      {
+        extend: "excel",
+        text: '<i class="material-icons">save_alt</i> Excel',
+        titleAttr: "Excel",
+        filename: function () {
+          return "Prestataires";
+        },
+      },
+    ];
+  
+    this.dtOptions = {
+      pagingType: "full_numbers",
+      sorting: true,
+      pageLength: 5,
+      language: language,
+      order: [[0, "asc"]],
+      dom: "Bfrtip",
+      buttons: buttonsA,
+      destroy: true // Ajoutez cette option
 
+    };
     this.structuresdropdownSettings = {
       singleSelection: true,
       idField: "id",
@@ -394,68 +421,118 @@ export class TableauDeBordComponent implements OnInit {
   onStructureSelect(structure: any) {
     this.getStructureInfos(structure.id);
   }
-
   getStructureInfos(structureId) {
     this.reportingNotReady = true;
     this.structureFormFielDisabled = true;
     this.showStructureIndicateurs = false;
-
+  
+    // Réinitialisation des tableaux de données
     this.structuresIndicateurs = [];
     this.anneesReporting = [];
     this.origines = [];
-    if (this.init == false) {
-      this.dtTriggerStructure = new Subject();
+  
+    // En cas de rafraîchissement (init == false), recréez le dtTrigger
+    if (!this.init) {
+      this.dtTrigger = new Subject<any>();
     }
-    this.metricService
-      .get(`structures/${structureId}/all-indicateurs`)
-      .subscribe(
-        (res: any) => {
-          if (res.length > 0) {
-            this.init = false;
-            this.structuresIndicateurs = res[0].indicateurs;
-
-            this.anneesReporting = res[0].annees;
-            this.origines = res[0].origines;
-            this.structureFormFielDisabled = false;
-
-            // this.dtTriggerStructure.next();
-            this.showStructureIndicateurs = true;
-          } else {
-            this.showStructureIndicateurs = true;
-            this.structureFormFielDisabled = true;
-
-            this.origines = [];
-            this.updateInfoStructureForm.controls["selectedOrigines"].setValue(
-              []
-            );
-
-            this.structuresIndicateurs = [];
-            this.dtTriggerStructure = new Subject();
-
-            // this.dtTriggerStructure.next();
-            const msg = "Cette structure n'a pas d'indicateurs!";
-            this.notification.showNotification(
-              "top",
-              "right",
-              "warning",
-              "METRIC",
-              msg
-            );
-          }
-        },
-        (err) => {
-          const msg = "Erreur de chargement des indicateurs de la structures";
-          this.notification.showNotification(
-            "top",
-            "right",
-            "danger",
-            "METRIC",
-            msg
-          );
-          console.log(err);
+  
+    this.metricService.get(`structures/${structureId}/all-indicateurs`).subscribe(
+      (res: any) => {
+        if (res.length > 0) {
+          //console.log("Structure Infos:", res);
+          this.init = false;
+          // On suppose que res[0] contient l'objet avec indicateurs, annees et origines
+          this.structuresIndicateurs = res[0].indicateurs;
+          this.anneesReporting = res[0].annees;
+          this.origines = res[0].origines;
+          this.structureFormFielDisabled = false;
+          this.showStructureIndicateurs = true;
+        } else {
+          this.showStructureIndicateurs = true;
+          this.structureFormFielDisabled = true;
+          this.origines = [];
+          this.updateInfoStructureForm.controls["selectedOrigines"].setValue([]);
+          this.structuresIndicateurs = [];
+          const msg = "Cette structure n'a pas d'indicateurs!";
+          this.notification.showNotification("top", "right", "warning", "METRIC", msg);
         }
-      );
+        // Ajout d'un délai pour laisser Angular mettre à jour le DOM avant de déclencher dtTrigger
+        setTimeout(() => {
+          this.dtTrigger.next(null);
+        }, 50);
+      },
+      (err) => {
+        const msg = "Erreur de chargement des indicateurs de la structure";
+        this.notification.showNotification("top", "right", "danger", "METRIC", msg);
+        console.log(err);
+      }
+    );
   }
+  
+//   getStructureInfos(structureId) {
+//     this.reportingNotReady = true;
+//     this.structureFormFielDisabled = true;
+//     this.showStructureIndicateurs = false;
+
+//     this.structuresIndicateurs = [];
+//     this.anneesReporting = [];
+//     this.origines = [];
+//     if (this.init == false) {
+//       this.dtTriggerStructure = new Subject();
+//       this.dtTrigger = new Subject();
+//     }
+//     this.metricService
+//       .get(`structures/${structureId}/all-indicateurs`)
+//       .subscribe(
+//         (res: any) => {
+//           this.dtTrigger.next(null);
+//           if (res.length > 0) {
+// console.log("1::",res)
+//             this.init = false;
+//             this.structuresIndicateurs = res[0].indicateurs;
+
+//             this.anneesReporting = res[0].annees;
+//             this.origines = res[0].origines;
+//             this.structureFormFielDisabled = false;
+
+//             // this.dtTriggerStructure.next();
+//             this.showStructureIndicateurs = true;
+//           } else {
+//             this.showStructureIndicateurs = true;
+//             this.structureFormFielDisabled = true;
+
+//             this.origines = [];
+//             this.updateInfoStructureForm.controls["selectedOrigines"].setValue(
+//               []
+//             );
+
+//             this.structuresIndicateurs = [];
+//             this.dtTriggerStructure = new Subject();
+
+//             // this.dtTriggerStructure.next();
+//             const msg = "Cette structure n'a pas d'indicateurs!";
+//             this.notification.showNotification(
+//               "top",
+//               "right",
+//               "warning",
+//               "METRIC",
+//               msg
+//             );
+//           }
+//         },
+//         (err) => {
+//           const msg = "Erreur de chargement des indicateurs de la structures";
+//           this.notification.showNotification(
+//             "top",
+//             "right",
+//             "danger",
+//             "METRIC",
+//             msg
+//           );
+//           console.log(err);
+//         }
+//       );
+//   }
 
   onStructureDeSelect(structure: any) {}
 
@@ -472,11 +549,15 @@ export class TableauDeBordComponent implements OnInit {
   getAllTbs(init = true) {
     if (init == false) {
       this.dtTriggerTb = new Subject<any>();
+      this.dtTrigger = new Subject<any>();
+
     }
     this.metricService.get(`tableau-de-bords`).subscribe(
       (res: any) => {
+        this.dtTrigger.next(null);
         this.tbs = res;
-        // this.dtTriggerTb.next();
+        console.log("TBS::",this.tbs)
+         //this.dtTriggerTb.next(null);
       },
       (err) => {
         console.log(err);
@@ -687,5 +768,7 @@ export class TableauDeBordComponent implements OnInit {
   ngOnDestroy(): void {
     this.dtTriggerStructure.unsubscribe();
     this.dtTriggerTb.unsubscribe();
+    this.dtTrigger.unsubscribe();
+
   }
 }

@@ -34,6 +34,8 @@ export class ParametreComponent implements OnInit {
   sousObjectifForm: any;
 
   dtOptions: any = {};
+  public dtTrigger: Subject<any> = new Subject<any>();
+
   dtTriggerTendance: Subject<any> = new Subject<any>();
   dtTriggerUnite: Subject<any> = new Subject<any>();
   dtTriggerObjectif: Subject<any> = new Subject<any>();
@@ -58,128 +60,151 @@ export class ParametreComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.dtOptions = {
-      pagingType: "full_numbers",
-      pageLength: 10,
-      language: {
-        processing: "Traitement en cours...",
-        search: "Rechercher&nbsp;:",
-        lengthMenu: "Afficher _MENU_ &eacute;l&eacute;ments",
-        info: "Affichage des &eacute;lements _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
-        infoEmpty:
-          "Affichage des &eacute;lements 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
-        infoFiltered:
-          "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
-        infoPostFix: "",
-        loadingRecords: "Chargement en cours...",
-        zeroRecords: "Aucun indicateur &agrave; afficher",
-        emptyTable: "Il n y a pas encore de paramètres",
-        paginate: {
-          first: "Premier",
-          previous: "Pr&eacute;c&eacute;dent",
-          next: "Suivant",
-          last: "Dernier",
-        },
-        aria: {
-          sortAscending: ": activer pour trier la colonne par ordre croissant",
-          sortDescending:
-            ": activer pour trier la colonne par ordre décroissant",
+    // Configuration de DataTable
+    const language = {
+      processing: "Traitement en cours...",
+      search: "Rechercher&nbsp;:",
+      lengthMenu: "Afficher _MENU_ &eacute;l&eacute;ments",
+      info: "Affichage des &eacute;l&eacute;ments _START_ &agrave; _END_ sur _TOTAL_ &eacute;l&eacute;ments",
+      infoEmpty: "Affichage des &eacute;l&eacute;ments 0 &agrave; 0 sur 0 &eacute;l&eacute;ments",
+      infoFiltered: "(filtr&eacute; de _MAX_ &eacute;l&eacute;ments au total)",
+      infoPostFix: "",
+      loadingRecords: "Chargement en cours...",
+      zeroRecords: "Aucun indicateur &agrave; afficher",
+      emptyTable: "Il n y a pas encore de paramètres",
+      paginate: {
+        first: "Premier",
+        previous: "Pr&eacute;c&eacute;dent",
+        next: "Suivant",
+        last: "Dernier",
+      },
+      aria: {
+        sortAscending: ": activer pour trier la colonne par ordre croissant",
+        sortDescending: ": activer pour trier la colonne par ordre décroissant",
+      },
+    };
+  
+    const buttonsA = [
+      {
+        extend: "copy",
+        text: '<i class="material-icons">file_copy</i> Copier',
+        titleAttr: "Copier",
+      },
+      {
+        extend: "excel",
+        text: '<i class="material-icons">save_alt</i> Excel',
+        titleAttr: "Excel",
+        filename: function () {
+          return "Prestataires";
         },
       },
+    ];
+  
+    this.dtOptions = {
+      pagingType: "full_numbers",
+      sorting: true,
+      pageLength: 5,
+      language: language,
+      order: [[0, "asc"]],
       dom: "Bfrtip",
-      // Configure the buttons
-      buttons: [
-        {
-          extend: "excel",
-          text: '<i class="material-icons">save_alt</i>',
-          titleAttr: "Télécharger la liste des parametres de ce type",
-        },
-      ],
+      buttons: buttonsA,
+      destroy: true // Ajoutez cette option
+
     };
+  
+    // Chargement des différents paramètres
     this.metricService.get("parametres?filter[where][type]=unite").subscribe(
       (unites: any[]) => {
         this.unites = unites;
-        // this.dtTriggerUnite.next();
+        this.dtTriggerUnite.next(null);
+
+        // Si vous utilisez un datatable pour les unités, vous pouvez déclencher ici : this.dtTrigger.next();
       },
       (err) => {
         console.log(err);
       }
     );
-    this.metricService
-      .get("parametres?filter[where][type]=operation")
-      .subscribe(
-        (operations: any[]) => {
-          this.operations = operations;
-          // this.dtTriggerOperation.next();
-        },
-        (err) => {
-          console.log(err);
-        }
-      );
+  
+    this.metricService.get("parametres?filter[where][type]=operation").subscribe(
+      (operations: any[]) => {
+        this.operations = operations;
+        this.dtTriggerOperation.next(null);
+
+      },
+      (err) => {
+        console.log(err);
+      }
+    );
+  
     this.metricService.get("parametres?filter[where][type]=tendance").subscribe(
       (tendances: any[]) => {
         this.tendances = tendances;
-        // this.dtTriggerTendance.next();
+        this.dtTriggerTendance.next(null);
+
       },
       (err) => {
         console.log(err);
       }
     );
-    this.metricService
-      .get(
-        "parametres?filter[include][]=sousObjectifs&filter[where][type]=objectif"
-      )
-      .subscribe(
-        (objectifs: any[]) => {
-          this.objectifs = objectifs;
-          // this.dtTriggerObjectif.next();
-        },
-        (err) => {
-          console.log(err);
-        }
-      );
-    this.metricService
-      .get("parametres?filter[where][type]=sous-objectif")
-      .subscribe(
-        (sousObjectifs: any[]) => {
-          this.sousObjectifs = sousObjectifs;
-          // this.dtTriggerSousObjectif.next();
-        },
-        (err) => {
-          console.log(err);
-        }
-      );
+  
+    this.metricService.get("parametres?filter[include][]=sousObjectifs&filter[where][type]=objectif").subscribe(
+      (objectifs: any[]) => {
+        this.objectifs = objectifs;
+        this.dtTriggerObjectif.next(null);
+
+      },
+      (err) => {
+        console.log(err);
+      }
+    );
+  
+    this.metricService.get("parametres?filter[where][type]=sous-objectif").subscribe(
+      (sousObjectifs: any[]) => {
+        this.sousObjectifs = sousObjectifs;
+        this.dtTriggerSousObjectif.next(null);
+
+      },
+      (err) => {
+        console.log(err);
+      }
+    );
+  
     this.metricService.get("parametres?filter[where][type]=origine").subscribe(
       (origines: any[]) => {
         this.origines = origines;
-        // this.dtTriggerOrigine.next();
+        this.dtTriggerOrigine.next(null);
+
       },
       (err) => {
         console.log(err);
       }
     );
-    this.metricService
-      .get("parametres?filter[where][type]=type-indicateur")
-      .subscribe(
-        (typeIndicateurs: any[]) => {
-          this.typeIndicateurs = typeIndicateurs;
-          // this.dtTriggerTypeIndicateur.next();
-        },
-        (err) => {
-          console.log(err);
-        }
-      );
-    this.metricService
-      .get("parametres?filter[where][type]=periodicite")
-      .subscribe(
-        (periodicites: any[]) => {
-          this.periodicites = periodicites;
-          // this.dtTriggerPeriodicite.next();
-        },
-        (err) => {
-          console.log(err);
-        }
-      );
+  
+    this.metricService.get("parametres?filter[where][type]=type-indicateur").subscribe(
+      (typeIndicateurs: any[]) => {
+        this.typeIndicateurs = typeIndicateurs;
+        this.dtTriggerTypeIndicateur.next(null);
+
+      },
+      (err) => {
+        console.log(err);
+      }
+    );
+  
+    // Chargement des periodicites et déclenchement du dtTrigger pour initialiser la DataTable
+    this.metricService.get("parametres?filter[where][type]=periodicite").subscribe(
+      (periodicites: any[]) => {
+        this.periodicites = periodicites;
+        // Déclenchement de la DataTable une fois les données chargées dtTrigger
+        this.dtTriggerPeriodicite.next(null);
+        this.dtTrigger.next(null);
+      },
+      (err) => {
+        console.log(err);
+      }
+    );
+  
+    // Paramétrage du dropdown pour l'objectif
     this.objectifdropdownSettings = {
       singleSelection: true,
       idField: "id",
@@ -187,9 +212,11 @@ export class ParametreComponent implements OnInit {
       itemsShowLimit: 1,
       allowSearchFilter: true,
     };
-
+  
+    // Appel à une méthode complémentaire pour récupérer d'autres paramètres
     this.getParametres();
   }
+  
 
   getParametres() {
     const endpoint = `parametres?filter[include][]=sousObjectifs`;
@@ -412,7 +439,8 @@ export class ParametreComponent implements OnInit {
           .subscribe(
             (periodicites: any[]) => {
               this.periodicites = periodicites;
-              // this.dtTriggerPeriodicite.next();
+              console.log("PERIOD::",periodicites)
+               this.dtTriggerPeriodicite.next(null);
               let msg = "Opération réussie";
               this.notification.showNotification(
                 "top",
@@ -616,5 +644,6 @@ export class ParametreComponent implements OnInit {
     this.dtTriggerPeriodicite.unsubscribe();
     this.dtTriggerOrigine.unsubscribe();
     this.dtTriggerTypeIndicateur.unsubscribe();
-  }
+    this.dtTrigger.unsubscribe(); 
+     }
 }

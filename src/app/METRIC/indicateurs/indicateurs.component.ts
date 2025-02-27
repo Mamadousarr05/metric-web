@@ -235,7 +235,7 @@ export class IndicateursComponent implements OnInit, OnDestroy {
           }
         );
 
-      this.dtOptions = {
+      const language = {
         pagingType: "full_numbers",
         pageLength: 10,
         language: {
@@ -289,6 +289,33 @@ export class IndicateursComponent implements OnInit, OnDestroy {
         ],
       };
 
+      const buttonsA = [
+        {
+          extend: "copy",
+          text: '<i class="material-icons">file_copy</i> Copier',
+          titleAttr: "Copier",
+        },
+        {
+          extend: "excel",
+          text: '<i class="material-icons">save_alt</i> Excel',
+          titleAttr: "Excel",
+          filename: function () {
+            return "Prestataires";
+          },
+        },
+      ];
+    
+      this.dtOptions = {
+        pagingType: "full_numbers",
+        sorting: true,
+        pageLength: 5,
+        language: language,
+        order: [[0, "asc"]],
+        dom: "Bfrtip",
+        buttons: buttonsA,
+        destroy: true // Ajoutez cette option
+  
+      };
       this.proprietairedropdownSettings = {
         singleSelection: true,
         idField: "id",
@@ -438,77 +465,77 @@ export class IndicateursComponent implements OnInit, OnDestroy {
 
     const endpoint = `users/${this.userConnected.id}/${role}/indicateurs?filter[include][]=parametres&filter[include][]=proprietaires&filter[include][]=suppleants&filter[include][]=users&filter[include][]=saisies`;
 
-    this.metricService.get(endpoint).subscribe(
-      (indicateurs: any) => {
-        if (indicateurs.length > 0) {
-          indicateurs.forEach((indicateur, indicateurIndex) => {
-            const proprietaires = indicateur.proprietaires;
-            indicateur.proprietaires = [];
+this.metricService.get(endpoint).subscribe(
+  (indicateurs: any[]) => {
+    this.dtTrigger.next(null);
+    if (indicateurs.length > 0) {
+      indicateurs.forEach((indicateur, indicateurIndex) => {
+        // Traitement des propriétaires
+        const proprietaires = indicateur.proprietaires;
+        indicateur.proprietaires = [];
+        proprietaires.forEach((element) => {
+          const foundUser = this.jambarUsers.find(user => user.id === element.id);
+          if (foundUser) {
+            indicateur.proprietaires.push(foundUser);
+          }
+        });
 
-            proprietaires.forEach((element) => {
-              indicateur.proprietaires.push(
-                this.jambarUsers.filter((user) => user.id == element.id)[0]
-              );
-            });
+        // Traitement des suppleants
+        const suppleants = indicateur.suppleants;
+        indicateur.suppleants = [];
+        suppleants.forEach((element) => {
+          const foundUser = this.jambarUsers.find(user => user.id === element.id);
+          if (foundUser) {
+            indicateur.suppleants.push(foundUser);
+          }
+        });
 
-            const suppleants = indicateur.suppleants;
-            indicateur.suppleants = [];
-            suppleants.forEach((element) => {
-              indicateur.suppleants.push(
-                this.jambarUsers.filter((user) => user.id == element.id)[0]
-              );
-            });
+        // Traitement des analystes (users)
+        const analystes = indicateur.users;
+        indicateur.users = [];
+        analystes.forEach((element) => {
+          const foundUser = this.jambarUsers.find(user => user.id === element.id);
+          if (foundUser) {
+            indicateur.users.push(foundUser);
+          }
+        });
 
-            const analystes = indicateur.users;
+        // Traitement des structures associées
+        indicateur.selectedStructures = this.structures.filter(
+          (st: any) => st.id === indicateur.structureId
+        );
 
-            indicateur.users = [];
-            analystes.forEach((element) => {
-              indicateur.users.push(
-                this.jambarUsers.filter((user) => user.id == element.id)[0]
-              );
-            });
-
-            indicateur.selectedStructures = this.structures.filter(
-              (st: any) => {
-                return st.id == indicateur.structureId;
-              }
-            );
-
-            indicateur.selectedAnalystesStructures = this.structures.filter(
-              (st: any) => {
-                return st.id == analystes[0].structureId;
-              }
-            );
-
-            if (indicateurIndex == indicateurs.length - 1) {
-              this.showListeIndicateur = true;
-              this.indicateurs = indicateurs;
-              // console.log("all indicateurs");
-              // console.log(indicateurs);
-              // this.dtTrigger.next();
-            }
-          });
+        // Vérification de la présence d'analystes avant d'accéder à leur structure
+        if (analystes && analystes.length > 0) {
+          indicateur.selectedAnalystesStructures = this.structures.filter(
+            (st: any) => st.id === analystes[0].structureId
+          );
         } else {
+          indicateur.selectedAnalystesStructures = [];
+        }
+
+        // À la fin de la boucle, on affiche la liste des indicateurs
+        if (indicateurIndex === indicateurs.length - 1) {
           this.showListeIndicateur = true;
           this.indicateurs = indicateurs;
-
           // this.dtTrigger.next();
         }
-      },
-      (err) => {
-        this.showListeIndicateur = true;
-        // this.dtTrigger.next();
-        let msg = "Erreur de chargement des indicateurs";
-        this.notification.showNotification(
-          "top",
-          "right",
-          "danger",
-          "METRIC",
-          msg
-        );
-        console.log(err);
-      }
-    );
+      });
+    } else {
+      this.showListeIndicateur = true;
+      this.indicateurs = indicateurs;
+      // this.dtTrigger.next();
+    }
+  },
+  (err) => {
+    this.showListeIndicateur = true;
+    // this.dtTrigger.next();
+    let msg = "Erreur de chargement des indicateurs";
+    this.notification.showNotification("top", "right", "danger", "METRIC", msg);
+    console.log(err);
+  }
+);
+
   }
 
   getParametres() {

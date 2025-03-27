@@ -299,6 +299,8 @@ this.getRolesUserConnect();
     suiviMensuel.jambarUsers = this.jambarUsers;
     suiviMensuel.initiateurPA = this.userConnected;
 
+    console.log("File::",this.formDataFiles)
+//return;
     if (suiviMensuel.valeur == "NA" || suiviMensuel.valeur == "ND") {
       this.metricService
         .patch("saisies-custom-update", saisieId, suiviMensuel)

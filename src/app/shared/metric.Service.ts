@@ -21,6 +21,7 @@ export class metricService {
      private router: Router,
      private authService: AuthService,
      private cookieService: CookieService,
+     private http:HttpClient
   ) {}
 
   download(file: string) {
@@ -41,9 +42,40 @@ export class metricService {
     });
   }
 
-  downloadById(fileId) {
-    window.open(`${this.serverURL}` + "files/" + fileId, "_blank");
+  downloadById(fileId: string) {
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${this.authService.getToken()}`);
+  
+    this.http.get(`${this.serverURL}files/${fileId}`, { headers, responseType: 'blob', observe: 'response' }).subscribe({
+      next: (response) => {
+        const blob = new Blob([response.body as BlobPart], { type: response.headers.get('Content-Type') || 'application/octet-stream' });
+  
+        // Récupérer le nom du fichier depuis le header `Content-Disposition`
+        let filename = 'downloaded_file';
+        const contentDisposition = response.headers.get('Content-Disposition');
+        if (contentDisposition) {
+          const match = contentDisposition.match(/filename="(.+)"/);
+          if (match) {
+            filename = match[1];
+          }
+        }
+  
+        // Création d'un lien pour télécharger le fichier
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename; // Utiliser le nom du fichier récupéré
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: (error) => {
+        console.error('Erreur de téléchargement', error);
+      }
+    });
   }
+  
+  
 
   post(url, data): any {
     url = this.serverURL + url;

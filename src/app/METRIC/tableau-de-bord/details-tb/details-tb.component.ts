@@ -323,11 +323,12 @@ export class DetailsTBComponent implements OnInit {
       externeDRPS: true,
       serveurUrl: this.metricService.serverURL,
     };
+             console.log("res", tbInfos);
+
     this.metricService.post(`construct-tb`, tbInfos).subscribe(
       (res: any) => {
         // console.log("TB DATA fghjklmù");
         // console.log("res");
-        // console.log(res);
 
         if (res.success) {
           // console.log(res);

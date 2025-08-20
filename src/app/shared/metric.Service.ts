@@ -11,8 +11,8 @@ export class metricService {
   // serverURL = "https://apis.jambars.orange-sonatel.com/metric/";
 
   // local
-  //serverURL = "http://127.0.0.1:3009/";
-  serverURL =environment.serverURLMETRIC;
+  serverURL = "http://127.0.0.1:3009/";
+  //serverURL =environment.serverURLMETRIC;
 
   currentUser: any;
   sectionViews: any;

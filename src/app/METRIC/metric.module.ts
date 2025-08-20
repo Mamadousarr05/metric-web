@@ -28,9 +28,16 @@ import { BaseService } from "../shared/base.service";
 import { metricService } from "../shared/metric.Service";
 import { NotificationService } from "../shared/services/notifications";
 import { GoogleChartsModule } from "angular-google-charts";
+import { NgChartsModule } from 'ng2-charts';
+
 import { AuthGuard } from "../pages/auth/auth-guard.service";
 import { ActionGroupService } from "../pages/auth/actionGroup.service";
 import { AuthService } from "../pages/auth/auth.service";
+import { OfmsDashboardComponent } from './tableau-de-bord/ofms-dashboard/ofms-dashboard.component';
+import { MatNativeDateModule } from "@angular/material/core";
+import { MatDatepickerModule } from "@angular/material/datepicker";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
 
 @NgModule({
   declarations: [
@@ -45,6 +52,7 @@ import { AuthService } from "../pages/auth/auth.service";
     FooterComponent,
     DetailsStructuresComponent,
     DemandeSuivisIndicateursComponent,
+    OfmsDashboardComponent,
   ],
   imports: [
     CommonModule,
@@ -55,10 +63,16 @@ import { AuthService } from "../pages/auth/auth.service";
     HttpClientModule,
     NgxGraphModule,
     GoogleChartsModule,
+    NgChartsModule,
     ReactiveFormsModule,
     NgMultiSelectDropDownModule.forRoot(),
 
     DataTablesModule.forRoot(),
+
+  //     MatDatepickerModule,
+  // MatNativeDateModule,
+  // MatFormFieldModule,
+  // MatInputModule,
   ],
 
   providers: [

@@ -1,0 +1,67 @@
+<div class="wrap">
+  <ng-container *ngIf="loading">Chargement…</ng-container>
+  <ng-container *ngIf="!loading && error">
+    <div class="error">Erreur : {{ error }}</div>
+  </ng-container>
+<!-- <div *ngIf="indicateurs.length" class="card">
+  <label for="ind-select">Indicateur :</label>
+  <select id="ind-select" [(ngModel)]="selectedIndId" (change)="updateChart()">
+    <option *ngFor="let i of indicateurs" [value]="i.id">{{ i.name }}</option>
+  </select>
+</div> -->
+
+  <ng-container *ngIf="!loading && !error">
+  <section class="card">
+  <h3>Évolution mensuelle (TAO / Valeur / Objectif)</h3>
+
+  <!-- Sélecteur d’indicateur (si pas déjà présent) -->
+  <div *ngIf="indicateurs.length" class="mb-3">
+    <label for="ind-select" class="mr-2">Indicateur :</label>
+    <select id="ind-select" [(ngModel)]="selectedIndId" (change)="updateChart()">
+      <option *ngFor="let i of indicateurs" [value]="i.id">{{ i.name }}</option>
+    </select>
+  </div>
+
+  <div class="chart-box">
+    <canvas baseChart
+            [data]="barChartData"
+            [type]="barChartType"
+            [options]="barChartOptions">
+    </canvas>
+  </div>
+</section>
+
+
+    <section class="card">
+      <h3>Tous les indicateurs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+          <tr>
+            <th>Objectif</th>
+            <th>Sous-objectif</th>
+            <th>Indicateur</th>
+            <th>Mois</th>
+            <th>Valeur</th>
+            <th>Objectif</th>
+            <th>TAO</th>
+            <th>Structure</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr *ngFor="let r of tidy | slice:0:300; trackBy: trackRow">
+            <td>{{ r.objectif }}</td>
+            <td>{{ r.sousObjectif }}</td>
+            <td>{{ r.indicateurName }}</td>
+            <td class="mono">{{ r.moisId }}</td>
+            <td class="num">{{ r.valeur ?? '—' }}</td>
+            <td class="num">{{ r.objectifPeriodique ?? '—' }}</td>
+            <td class="num">{{ r.tao ?? '—' }}</td>
+            <td>{{ r.structure }}</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </ng-container>
+</div>

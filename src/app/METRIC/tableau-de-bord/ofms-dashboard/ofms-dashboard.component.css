@@ -1,0 +1,15 @@
+.wrap { display: grid; gap: 24px; }
+.card {
+  background: #fff; border-radius: 16px; padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.chart-box { width: 100%; height: 320px; }
+.table-wrap { overflow: auto; }
+table {
+  width: 100%; border-collapse: collapse; font-size: 14px;
+  th, td { padding: 8px 10px; border-bottom: 1px solid #eee; }
+  th { text-align: left; background: #fafafa; position: sticky; top: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-variant-numeric: tabular-nums; }
+}
+.error { color: #b00020; font-weight: 600; }

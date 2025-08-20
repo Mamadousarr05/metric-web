@@ -9,6 +9,7 @@ import { DemandeSuivisIndicateursComponent } from "./demande-suivis-indicateurs/
 import { DetailsStructuresComponent } from "./structures/details-structures/details-structures.component";
 
 import { Routes } from "@angular/router";
+import { OfmsDashboardComponent } from "./tableau-de-bord/ofms-dashboard/ofms-dashboard.component";
 
 export const MetricRoute: Routes = [
   {
@@ -55,6 +56,8 @@ export const MetricRoute: Routes = [
         path: "structures/indicateurs-suivis/:id",
         component: DemandeSuivisIndicateursComponent,
       },
+        { path: 'reporting/ofms', component: OfmsDashboardComponent },
+
     ],
   },
 ];

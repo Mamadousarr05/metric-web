@@ -1,22 +1,30 @@
 <div class="wrap">
-  <ng-container *ngIf="loading">Chargement…</ng-container>
-  <ng-container *ngIf="!loading && error">
-    <div class="error">Erreur : {{ error }}</div>
-  </ng-container>
+ <ng-container *ngIf="loading">
+  <div class="loading-center">
+    <div class="loading-box">
+      <!-- Si Angular Material est dispo -->
+      <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+      <span>Chargement…</span>
+    </div>
+  </div>
+</ng-container>
 <!-- <div *ngIf="indicateurs.length" class="card">
   <label for="ind-select">Indicateur :</label>
   <select id="ind-select" [(ngModel)]="selectedIndId" (change)="updateChart()">
     <option *ngFor="let i of indicateurs" [value]="i.id">{{ i.name }}</option>
   </select>
 </div> -->
-
+<br><br>
   <ng-container *ngIf="!loading && !error">
-  <section class="card">
-  <h3>Évolution mensuelle (TAO / Valeur / Objectif)</h3>
+  
+ <section class="card kpi-card">
+  <div class="kpi-card__header">
+    <h3>Évolution mensuelle <small>(TAO / Valeur / Objectif)</small></h3>
+  </div>
 
-  <!-- Sélecteur d’indicateur (si pas déjà présent) -->
-  <div *ngIf="indicateurs.length" class="mb-3">
-    <label for="ind-select" class="mr-2">Indicateur :</label>
+  <!-- Sélecteur d’indicateur -->
+  <div *ngIf="indicateurs.length" class="kpi-card__controls">
+    <label for="ind-select">Indicateur</label>
     <select id="ind-select" [(ngModel)]="selectedIndId" (change)="updateChart()">
       <option *ngFor="let i of indicateurs" [value]="i.id">{{ i.name }}</option>
     </select>
@@ -32,7 +40,7 @@
 </section>
 
 
-    <section class="card">
+    <!-- <section class="card">
       <h3>Tous les indicateurs</h3>
       <div class="table-wrap">
         <table>
@@ -62,6 +70,6 @@
           </tbody>
         </table>
       </div>
-    </section>
+    </section> -->
   </ng-container>
 </div>

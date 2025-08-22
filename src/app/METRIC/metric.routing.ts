@@ -56,8 +56,9 @@ export const MetricRoute: Routes = [
         path: "structures/indicateurs-suivis/:id",
         component: DemandeSuivisIndicateursComponent,
       },
-        { path: 'reporting/ofms', component: OfmsDashboardComponent },
+        { path: "reporting/dashboard", component: OfmsDashboardComponent },
 
     ],
   },
 ];
+

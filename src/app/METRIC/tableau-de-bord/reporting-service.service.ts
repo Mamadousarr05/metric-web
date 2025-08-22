@@ -13,6 +13,7 @@ export interface TidyRow {
 export class ReportingServiceService {
   // 👉 utilise ton API locale
   private readonly baseUrl = 'http://127.0.0.1:3009';
+    private key = 'reporting_payload';
 
   constructor(private http: HttpClient) {}
 
@@ -22,5 +23,18 @@ export class ReportingServiceService {
 
   getKpiSeries(indicator: string, year: number): Observable<any> {
     return this.http.get<any>(`${this.baseUrl}/reporting/kpi/series`, { params: { indicator, year } });
+  }
+
+  set(data: any) {
+    sessionStorage.setItem(this.key, JSON.stringify(data));
+  }
+
+  get(): any | null {
+    const raw = sessionStorage.getItem(this.key);
+    return raw ? JSON.parse(raw) : null;
+  }
+
+  clear() {
+    sessionStorage.removeItem(this.key);
   }
 }

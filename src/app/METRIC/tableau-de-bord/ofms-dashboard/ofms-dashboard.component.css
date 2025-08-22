@@ -13,3 +13,95 @@ table {
   td.mono { font-variant-numeric: tabular-nums; }
 }
 .error { color: #b00020; font-weight: 600; }
+
+/* Conteneur qui centre verticalement + horizontalement */
+.loading-center {
+  min-height: 50vh;        /* ajuste (50-70vh) selon la hauteur souhaitée */
+  display: grid;
+  place-items: center;     /* centre sur les deux axes */
+}
+
+/* Boîte avec contour orange + gap */
+.loading-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;               /* espace entre spinner et texte */
+  padding: 12px 16px;
+  border: 2px solid #ff9800;   /* contour orange */
+  border-radius: 12px;
+  background: rgba(255, 152, 0, 0.06);  /* léger fond (optionnel) */
+  color: #ff9800;
+  font-weight: 500;
+}
+
+/* Optionnel: si tu veux colorer le spinner Angular Material en orange */
+:host ::ng-deep .loading-box .mdc-circular-progress__determinate-circle,
+:host ::ng-deep .loading-box .mdc-circular-progress__indeterminate-circle-graphic {
+  stroke: #ff9800 !important;
+}
+
+/* centre le bloc et applique le style orange */
+.kpi-card{
+  max-width: 960px;
+  margin: 24px auto;                 /* centre horizontalement */
+  border: 1px solid #ff9800;         /* contour orange */
+  border-radius: 16px;
+  padding: 16px 20px;
+  background: #fff;                  /* ou #fffaf3 pour un léger fond orangé */
+  box-shadow: 0 8px 24px rgba(255,152,0,.08);
+}
+
+/* en-tête centré avec un filet */
+.kpi-card__header{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(255,152,0,.35);
+}
+.kpi-card__header h3{
+  margin: 0;
+  font-weight: 600;
+  color: #ff9800;
+}
+.kpi-card__header h3 small{
+  color: #666;
+  font-weight: 500;
+}
+
+/* contrôle centré avec un peu d’espace */
+.kpi-card__controls{
+  display: flex;
+  align-items: center;
+  justify-content: center;   /* centre le label + select */
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+.kpi-card__controls label{
+  font-weight: 500;
+  color: #444;
+}
+.kpi-card__controls select{
+  appearance: none;
+  padding: 8px 12px;
+  border: 1px solid #ff9800;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  min-width: 260px;
+}
+.kpi-card__controls select:focus{
+  outline: none;
+  border-color: #ff9800;
+  box-shadow: 0 0 0 3px rgba(255,152,0,.2);
+}
+
+/* zone du graphe */
+.chart-box{
+  width: 100%;
+  height: 360px;   /* un peu plus haut pour respirer */
+}
+

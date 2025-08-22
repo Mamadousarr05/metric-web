@@ -5,6 +5,7 @@ import { FormControl } from '@angular/forms';
 import { Chart, registerables, ChartData, ChartOptions, ChartConfiguration, ChartType, TooltipItem } from 'chart.js';
 import { ReportingServiceService } from '../reporting-service.service';
 import { ConstructTbDTO, Tidy } from '../../models/tabEvolution';
+import { ActivatedRoute, Router } from '@angular/router';
 Chart.register(...registerables);
 
 
@@ -68,11 +69,32 @@ export class OfmsDashboardComponent implements OnInit {
     }
   };
 
-  constructor(private reporting: ReportingServiceService) {}
+  constructor(private reporting: ReportingServiceService,  private activatedRoute: ActivatedRoute,private router: Router
+) {}
 
-  ngOnInit(): void {
-    this.fetchData();
-  }
+  // ngOnInit(): void {
+  //   this.fetchData();
+  // }
+ngOnInit(): void {
+  // 1) Lecture depuis l’état de navigation (si on vient du bouton)
+  const state = (this.router.getCurrentNavigation()?.extras?.state || window.history.state) as any;
+  // 2) Si tu veux un fallback sur query params (optionnel)
+  const qp = this.activatedRoute.snapshot.queryParamMap;
+  const annee = state?.annee ?? qp.get('annee');       // si tu veux garder le fallback
+  const mois  = state?.mois  ?? qp.get('mois');
+  const tbId  = state?.tbId  ?? qp.get('tbId');
+  const user  = state?.user  ?? qp.get('user');
+
+  this.body = {
+    ...this.body,                  // valeurs par défaut
+    annee:      annee      ?? this.body.annee,
+    moisActuel: mois       ?? this.body.moisActuel,
+    tbId:       tbId       ?? this.body.tbId,
+    userConnecteId: user   ?? this.body.userConnecteId,
+  };
+
+  this.fetchData();
+}
 
   fetchData(): void {
     this.loading = true;
@@ -125,35 +147,57 @@ export class OfmsDashboardComponent implements OnInit {
     const taos = serie.map(s => s.tao ?? null);                          // TAO (calculé)
 
     // 3 jeux de barres (groupées)
-    this.barChartData = {
-      labels,
-      datasets: [
-        {
-          label: `${libelle} - Valeur`,
-          data: valeurs,
-          borderWidth: 0,
-          borderRadius: 6,
-          barThickness: 'flex',
-          maxBarThickness: 36
-        },
-        {
-          label: `Objectif`,
-          data: objectifs,
-          borderWidth: 0,
-          borderRadius: 6,
-          barThickness: 'flex',
-          maxBarThickness: 36
-        },
-        {
-          label: `TAO`,
-          data: taos,
-          borderWidth: 0,
-          borderRadius: 6,
-          barThickness: 'flex',
-          maxBarThickness: 36
-        }
-      ]
-    };
+    const orange='#FF9800';
+    const vert='#16A085';
+    const gris='#dad1d1';
+    const BAR_COLORS = {
+  valeur:  orange,   // orange
+  objectif:vert,  // vert clair
+  tao:     gris, // gris
+};
+
+const BORDER_COLORS = {
+  valeur:  orange,
+  objectif:vert,
+  tao:     gris,
+};
+
+  this.barChartData = {
+  labels,
+  datasets: [
+    {
+      label: `${libelle} - Valeur`,
+      data: valeurs,
+      backgroundColor: BAR_COLORS.valeur,
+      borderColor: BORDER_COLORS.valeur,
+      borderWidth: 1,
+      borderRadius: 6,
+      barThickness: 'flex',
+      maxBarThickness: 36
+    },
+    {
+      label: `Objectif`,
+      data: objectifs,
+      backgroundColor: BAR_COLORS.objectif,
+      borderColor: BORDER_COLORS.objectif,
+      borderWidth: 1,
+      borderRadius: 6,
+      barThickness: 'flex',
+      maxBarThickness: 36
+    },
+    {
+      label: `TAO`,
+      data: taos,
+      backgroundColor: BAR_COLORS.tao,
+      borderColor: BORDER_COLORS.tao,
+      borderWidth: 1,
+      borderRadius: 6,
+      barThickness: 'flex',
+      maxBarThickness: 36
+    }
+  ]
+};
+
   }
 }
 
@@ -305,4 +349,3 @@ export function listIndicateurs(payload: any): {id: string, name: string}[] {
   }
   return res;
 }
-

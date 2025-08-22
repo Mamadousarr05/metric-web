@@ -55,7 +55,7 @@
                 <mat-select
                   placeholder="année"
                   (selectionChange)="anneeReportingChange($event.value)"
-                  name="anneeReporting">
+                  name="anneeReportingdashh">
                   <mat-option
                     *ngFor="let annee of anneesReporting"
                     [value]="annee"
@@ -88,6 +88,46 @@
               Valider
             </button>
           </div>
+
+          <div class="row col-md-6 mr-auto ml-auto">
+  <div class="col-lg-4 col-md-4 col-sm-4">
+    <mat-form-field>
+      <mat-select
+        placeholder="année"
+        (selectionChange)="anneeReportingChangedash($event.value)"
+        name="anneeReporting">
+        <mat-option *ngFor="let annee of anneesReporting" [value]="annee">
+          {{ annee }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <!-- <div class="col-lg-4 col-md-4 col-sm-4">
+    <mat-form-field>
+      <mat-select
+        placeholder="mois"
+        (selectionChange)="moisReportingChangedash($event.value)"
+        name="moisReporting"
+        [disabled]="isAnneeNotSelecteddash">
+        <mat-option *ngFor="let m of moisToSelect" [value]="janvier">
+          {{ m.valeur }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div> -->
+
+  <!-- Bouton qui ouvre /reporting/dashboard avec les params -->
+  <button
+  mat-raised-button
+  type="button"
+  [disabled]="isAnneeNotSelecteddash"
+  (click)="openDashboard()">
+    <mat-icon class="mr-2" aria-hidden="true">dashboard</mat-icon>
+  Visualiser les Dashboards
+</button>
+</div>
+
         </div>
 
         <div class="card-body">

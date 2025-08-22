@@ -10,6 +10,7 @@ import { metricService } from "src/app/shared/metric.Service";
 import { Router } from "@angular/router";
 import { NotificationService } from "src/app/shared/services/notifications";
 import { AuthService } from "src/app/pages/auth/auth.service";
+import { ReportingServiceService } from "../reporting-service.service";
 
 @Component({
   selector: "app-instance-tb",
@@ -26,11 +27,18 @@ export class DetailsTBComponent implements OnInit {
   tb: any = {};
 
   anneesReporting = [];
+  anneesReportingdash = [];
+  anneeReportingdashh: string | number | null = null;
   moisReporting: any;
   anneeReporting: string;
 
   isAnneeNotSelected = true;
   isMoisNotSelected = true;
+
+    moisReportingdash: any;
+  anneeReportingdash: string;
+   isAnneeNotSelecteddash = true;
+  isMoisNotSelecteddash = true;
 
   moisToSelect: any = [];
   mois = [
@@ -66,7 +74,8 @@ export class DetailsTBComponent implements OnInit {
     private metricService: metricService,
     private authService: AuthService,
 
-    private fb: FormBuilder
+    private fb: FormBuilder,
+  private transfer: ReportingServiceService
   ) {}
 
   ngOnInit() {
@@ -81,6 +90,10 @@ export class DetailsTBComponent implements OnInit {
       (m) => new Date().getMonth() == m.numero
     ).valeur;
 
+      this.anneeReportingdash = new Date().getFullYear().toString();
+    this.moisReportingdash = this.mois.find(
+      (m) => new Date().getMonth() == m.numero
+    ).valeur;
     const tbId = this.activatedroute.snapshot.paramMap.get("tbId");
 
     this.jambarsService.get("jambars/utilisateurs", true).subscribe(
@@ -173,13 +186,29 @@ export class DetailsTBComponent implements OnInit {
     }
     this.isAnneeNotSelected = false;
   }
-
+  anneeReportingChangedash(valeur) {
+    this.isAnneeNotSelecteddash = true;
+    this.isMoisNotSelecteddash = true;
+    this.anneeReportingdash = valeur;
+    if (Number(valeur) == new Date().getFullYear()) {
+      this.moisToSelect = this.mois.filter((item) => {
+        return item.numero <= new Date().getMonth();
+      });
+    } else {
+      this.moisToSelect = this.mois;
+    }
+    this.isAnneeNotSelecteddash = false;
+  }
   moisReportingChange(valeur) {
     this.isMoisNotSelected = true;
     this.moisReporting = valeur;
     this.isMoisNotSelected = false;
   }
-
+ moisReportingChangedash(valeur) {
+    this.isMoisNotSelecteddash = true;
+    this.moisReportingdash = valeur;
+    this.isMoisNotSelecteddash = false;
+  }
   downloadReporting() {
     this.metricService.download(`${this.userConnecte.id}typeReporting.xlsx`);
 
@@ -311,55 +340,26 @@ export class DetailsTBComponent implements OnInit {
         );
     });
   }
-  generateReporting() {
-    this.reportingNotReady = true;
 
-    const tbInfos = {
-      jambarsUsers: this.jambarsUsers,
-      annee: this.anneeReporting,
-      moisActuel: this.moisReporting,
-      tbId: this.tb.id,
-      userConnecteId: this.userConnecte.id,
-      externeDRPS: true,
-      serveurUrl: this.metricService.serverURL,
-    };
-             console.log("res", tbInfos);
 
-    this.metricService.post(`construct-tb`, tbInfos).subscribe(
-      (res: any) => {
-        // console.log("TB DATA fghjklmù");
-        // console.log("res");
 
-        if (res.success) {
-          // console.log(res);
-          this.reportingNotReady = false;
-        } else {
-          let msg = res.message;
-          this.notification.showNotification(
-            "top",
-            "right",
-            "danger",
-            "METRIC",
-            msg
-          );
-          this.reportingNotReady = true;
-        }
-      },
-      (err) => {
-        console.log(err);
-        this.reportingNotReady = true;
 
-        let msg = "erreur de construction du tableau de bord";
-        this.notification.showNotification(
-          "top",
-          "right",
-          "danger",
-          "METRIC",
-          msg
-        );
-      }
-    );
-  }
+openDashboard() {
+  const state = {
+    annee: this.anneeReportingdash,
+    mois:  this.moisReportingdash,   // attention au bon champ
+    tbId:  this.tb?.id,
+    user:  this.userConnecte?.id
+  };
+
+  this.router.navigate(['reporting','dashboard'], {
+    relativeTo: this.activatedroute.parent,
+    state
+  });
+}
+
+
+
 
   addIndicateurToTB(selectedIndicateurs) {
     // console.log("selectedIndicateurs");
@@ -436,4 +436,15 @@ export class DetailsTBComponent implements OnInit {
   ngOnDestroy(): void {
     this.dtTrigger.unsubscribe();
   }
+  generateReporting() {
+  if (this.isMoisNotSelected) return; // sécurité optionnelle
+  this.router.navigate(['/reporting/dashboard'], {
+    queryParams: {
+      annee: this.anneeReporting,
+      mois: this.moisReporting,
+      // tbId: this.tb?.id,
+      // user: this.userConnecte?.id
+    }
+  });
+}
 }

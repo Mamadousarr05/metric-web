@@ -1,420 +1,238 @@
-<div class="row black-card">
-    <div class="col-md-8 text-left">
-      <nav style="--bs-breadcrumb-divider: '>'" aria-label="dark breadcrumb">
-        <ol class="breadcrumb breadcrumb-dark">
-          <li class="breadcrumb-item"><a href="metric">METRIC</a></li>
-          <li class="breadcrumb-item">
-            <a routerLink="/metric/structures">Structures</a>
-          </li>
-          <li class="breadcrumb-item active text-white" aria-current="page">
-            {{ structure?.name }}
-          </li>
-        </ol>
-      </nav>
-    </div>
-    <div class="col-md-4 text-right">
-      <button class="btn btn-outline-primary" (click)="goToDemande()">
-        Gestion demande Suivis
-      </button>
-    </div>
-  </div>
-  
-  <div class="main-content">
-    <div class="container-fluid">
-      <div class="col-md-12">
-        <div class="tab-content tab-space tab-subcategories">
-          <div class="tab-pane active">
-            <div class="card">
-              <div class="card-header card-header-icon card-header-warning">
-                <div class="card-icon">
-                  <i class="material-icons">work</i>
-                </div>
-                <div class="col-sm-4 mr-auto ml-auto">
-                  <h4 class="text-primary text-center">
-                    {{ structure?.type }} {{ structure?.sigle }}
-                  </h4>
-                </div>
-              </div>
-              <div class="col-md-12">
-                <div class="d-flex justify-content-between">
-                  <button class="btn btn-outline-primary" (click)="goToParent()">
-                    <span><i class="material-icons">home</i>Parent</span>
-                  </button>
-                </div>
-              </div>
-  
-              <div class="col-md-8 ml-auto mr-auto scrollable-div">
-                <google-chart
-                  (ready)="onSNTChartReady($event)"
-                  #chart
-                  [title]="'hbjnk'"
-                  [type]="type"
-                  [data]="sonatelTableData"
-                  [options]="options"
-                  [height]="height"
-                  id="chart_div"
-                >
-                </google-chart>
-              </div>
-            </div>
-          </div>
+<div class="page">
+
+  <!-- Breadcrumb + action -->
+  <header class="page__header black-card">
+    <nav class="breadcrumb">
+      <a routerLink="/metric/indicateurs">METRIC</a>
+      <span>›</span>
+      <a routerLink="/metric/structures">Structures</a>
+      <span>›</span>
+      <span class="breadcrumb__current">{{ structure?.name || 'Détails' }}</span>
+    </nav>
+
+    <button class="btn btn-outline-primary" (click)="goToDemande()">
+      <i class="material-icons">assignment_turned_in</i>
+      Gestion demande Suivis
+    </button>
+  </header>
+
+  <!-- Etat: chargement -->
+  <section class="state" *ngIf="!structure">
+    <div class="spinner"></div>
+    <p>Chargement de la structure…</p>
+  </section>
+
+  <!-- Contenu -->
+  <section *ngIf="structure" class="stack">
+
+    <!-- Carte entête / résumé -->
+    <article class="card">
+      <div class="card__header">
+        <div class="card__icon">
+          <i class="material-icons">work</i>
+        </div>
+        <div class="card__title">
+          <h2>{{ structure?.type }} {{ structure?.sigle }}</h2>
+          <p class="muted">{{ structure?.name }}</p>
+        </div>
+
+        <!-- <div class="card__actions">
+          <button class="btn btn-outline" (click)="goToParent()">
+            <i class="material-icons">keyboard_backspace</i>
+            Parent
+          </button>
+        </div> -->
+      </div>
+
+      <div class="summary">
+        <div class="summary__item">
+          <span class="summary__label">Parent</span>
+          <span class="summary__value">
+            <ng-container *ngIf="structure?.parentId && structure?.parentId !== 'null'; else noParent">
+              <!-- <a [routerLink]="['/metric/structures', structure?.parentId]">Voir le parent</a> -->
+            </ng-container>
+            <ng-template #noParent>—</ng-template>
+          </span>
+        </div>
+
+        <div class="summary__item">
+          <span class="summary__label">Sous-structures</span>
+          <span class="summary__value">
+            {{ structure?.structuresEnfants?.length || 0 }}
+          </span>
+        </div>
+
+        <div class="summary__item">
+          <span class="summary__label">Collaborateurs</span>
+          <span class="summary__value">
+            {{ collaborateurs?.length || 0 }}
+          </span>
+        </div>
+
+        <div class="summary__item">
+          <span class="summary__label">Indicateurs</span>
+          <span class="summary__value">
+            {{ indicateurs?.length || 0 }}
+          </span>
         </div>
       </div>
-  
-      <!-- debut section erreur ajout utilasteur à  la structures -->
-      <div class="row" *ngIf="userErrorrs.length != 0">
-        <div class="col-md-12">
-          <div class="card">
-            <div class="card-header card-header-primary card-header-icon">
-              <div class="card-icon">
-                <i class="material-icons">assignment</i>
-              </div>
-              <h4 class="card-title">Erreurs</h4>
-            </div>
-            <div class="card-body">
-              <div class="material-datatables">
-                <table
-                  class="table table-striped table-no-bordered table-hover"
-                  cellspacing="0"
-                  width="100%"
-                  style="width: 100%"
-                >
-                  <thead>
-                    <tr>
-                      <th>Prenoms et Nom</th>
-                    </tr>
-                  </thead>
-  
-                  <tbody>
-                    <tr *ngFor="let user of userErrorrs">
-                      <td style="color: red">{{ user.prenom }} {{ user.nom }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <!-- end content-->
-          </div>
-          <!--  end card  -->
+    </article>
+
+    <!-- Sous-structures -->
+    <article class="card">
+      <div class="card__header small">
+        <div class="card__icon">
+          <i class="material-icons">account_tree</i>
         </div>
-        <!-- end col-md-12 -->
+        <div class="card__title">
+          <h3>Sous-structures</h3>
+        </div>
       </div>
-      <!-- end row -->
-  
-      <!-- debut section collaboraturs direct de la structures -->
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card">
-            <div class="card-header card-header-primary card-header-icon">
-              <div class="card-icon">
-                <i class="material-icons">assignment</i>
-              </div>
-              <h4 class="card-title">Collaborateurs Directs</h4>
-            </div>
-            <div class="card-body">
-              <div class="toolbar">
-                <!--        Here you can write extra buttons/actions for the toolbar              -->
+
+      <ng-container *ngIf="structure?.structuresEnfants?.length; else emptyChildren">
+        <div class="table-responsive">
+          <table class="table table--click">
+            <thead>
+            <tr>
+              <th>Sigle</th>
+              <th>Intitulé</th>
+              <th>Type</th>
+              <!-- <th class="ta-right">Actions</th> -->
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let child of structure.structuresEnfants" (click)="goToDetails(child)">
+              <td><strong>{{ child.sigle }}</strong></td>
+              <td>{{ child.name }}</td>
+              <td><span class="badge badge--type">{{ child.type || '—' }}</span></td>
+              <!-- <td class="ta-right">
+                <a class="btn btn-sm" [routerLink]="['/metric/structures', child.id]">
+                  Ouvrir
+                  <i class="material-icons">open_in_new</i>
+                </a>
+              </td> -->
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+
+      <ng-template #emptyChildren>
+        <div class="empty">
+          Aucune sous-structure.
+        </div>
+      </ng-template>
+    </article>
+
+    <!-- Collaborateurs directs -->
+    <article class="card">
+      <!-- <div class="card__header small">
+        <div class="card__icon">
+          <i class="material-icons">group</i>
+        </div>
+        <div class="card__title"><h3>Collaborateurs directs</h3></div>
+        <div class="card__actions">
+          <button
+            class="btn btn-info"
+            data-toggle="modal"
+            data-target="#addModalUserForm"
+            title="Ajouter des utilisateurs"
+          >
+            <i class="material-icons">person_add</i>
+            Ajouter
+          </button>
+        </div>
+      </div> -->
+
+      <ng-container *ngIf="collaborateurs?.length; else emptyUsers">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+            <tr>
+              <th>Prénoms & Nom</th>
+              <th>Username</th>
+              <th>Rôles</th>
+              <!-- <th class="ta-right">Actions</th> -->
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let user of collaborateurs">
+              <td>{{ user.prenom }} {{ user.nom }}</td>
+              <td class="muted">{{ user.username }}</td>
+              <td>
+                <span *ngIf="user.animateur" class="badge">animateur</span>
+                <span *ngIf="user.manager" class="badge">manager</span>
+                <span *ngIf="user.supportMetric" class="badge">support metric</span>
+                <span *ngIf="!user.animateur && !user.manager && !user.supportMetric" class="muted">—</span>
+              </td>
+              <!-- <td class="ta-right">
                 <button
-                  class="btn btn-info mat-raised-button"
+                  class="btn-icon"
+                  title="Modifier le(s) rôle(s)"
+                  (click)="setUserManage(user)"
                   data-toggle="modal"
-                  data-target="#addModalUserForm"
-                >
-                  <i class="material-icons">person_add</i>
+                  data-target="#userModal">
+                  <i class="material-icons">edit</i>
                 </button>
-              </div>
-              <div class="material-datatables">
-                <table
-                  datatable
-                  [dtOptions]="dtOptions"
-                  [dtTrigger]="dtTriggerCollaborateurs"
-                  class="table table-striped table-no-bordered table-hover"
-                  cellspacing="0"
-                  width="100%"
-                  style="width: 100%"
-                >
-                  <thead>
-                    <tr>
-                      <th>Prenoms et Nom</th>
-                      <th>Username</th>
-                      <th>Rôles</th>
-  
-                      <th class="disabled-sorting text-right">Actions</th>
-                    </tr>
-                  </thead>
-  
-                  <tbody>
-                    <tr *ngFor="let user of collaborateurs">
-                      <td>{{ user.prenom }} {{ user.nom }}</td>
-                      <td>{{ user.username }}</td>
-                      <td>
-                        <span *ngIf="user.animateur">animateur, </span
-                        ><span *ngIf="user.manager">manager,</span>
-                        <span *ngIf="user.supportMetric">support metric</span>
-                      </td>
-  
-                      <td class="text-right">
-                        <a
-                          class="btn btn-link btn-warning btn-just-icon edit"
-                          title="Modifier le(s) rôle(s)"
-                          (click)="setUserManage(user)"
-                          data-toggle="modal"
-                          data-target="#userModal"
-                          ><i class="material-icons">edit</i></a
-                        >
-                        <a
-                          class="btn btn-link btn-warning btn-just-icon edit"
-                          title="Retirer de la structure"
-                          (click)="setUserManage(user)"
-                          data-toggle="modal"
-                          data-target="#userDeleteFromStructureModal"
-                          ><i class="material-icons">clear</i></a
-                        >
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <!-- end content-->
-          </div>
-          <!--  end card  -->
+                <button
+                  class="btn-icon danger"
+                  title="Retirer de la structure"
+                  (click)="setUserManage(user)"
+                  data-toggle="modal"
+                  data-target="#userDeleteFromStructureModal">
+                  <i class="material-icons">clear</i>
+                </button>
+              </td> -->
+            </tr>
+            </tbody>
+          </table>
         </div>
-        <!-- end col-md-12 -->
-      </div>
-      <!-- end row -->
-  
-      <!-- debut section indicateurs de la structures -->
-      <div class="row">
-        <div class="col-md-12">
-          <div class="card">
-            <div class="card-header card-header-primary card-header-icon">
-              <div class="card-icon">
-                <i class="material-icons">assignment</i>
-              </div>
-              <h4 class="card-title">Indicateurs</h4>
-            </div>
-            <div class="card-body">
-              <div class="material-datatables">
-                <table
-                  datatable
-                  [dtOptions]="dtOptions"
-                  [dtTrigger]="dtTriggerIndicateurs"
-                  class="table table-striped table-no-bordered table-hover"
-                  cellspacing="0"
-                  width="100%"
-                  style="width: 100%"
-                >
-                  <thead>
-                    <tr>
-                      <th>Intitulé de l'indicateur</th>
-                    </tr>
-                  </thead>
-  
-                  <tbody>
-                    <tr
-                      *ngFor="let indicateur of indicateurs"
-                      [routerLink]="['/metric/indicateurs', indicateur.id]"
-                    >
-                      <td>{{ indicateur.name }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <!-- end content-->
-          </div>
-          <!--  end card  -->
+      </ng-container>
+
+      <ng-template #emptyUsers>
+        <div class="empty">Aucun collaborateur direct.</div>
+      </ng-template>
+    </article>
+
+    <!-- Indicateurs -->
+    <article class="card">
+      <div class="card__header small">
+        <div class="card__icon">
+          <i class="material-icons">insights</i>
         </div>
-        <!-- end col-md-12 -->
+        <div class="card__title"><h3>Indicateurs</h3></div>
       </div>
-      <!-- end row -->
-    </div>
-  
-    <!-- debut moadl ajout user -->
-    <div
-      class="modal fade"
-      id="userModal"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="myModalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h4 class="modal-title">Gestion rôles et email</h4>
-          </div>
-          <div class="modal-body">
-            <form #user="ngForm">
-              <div class="row">
-                <div class="col-md-10 mr-auto ml-auto">
-                  <mat-form-field>
-                    <mat-select
-                      #mySel
-                      placeholder="Rôles"
-                      multiple
-                      [(ngModel)]="selectedRoles"
-                      name="roles"
-                      ariaLabel="role[0]"
-                      required
-                    >
-                      <mat-option *ngFor="let role of roles" [value]="role">
-                        {{ role }}
-                      </mat-option>
-                    </mat-select>
-                  </mat-form-field>
-                </div>
-                <div class="col-md-10 mr-auto ml-auto">
-                  <mat-form-field class="example-full-width">
-                    <input
-                      matInput
-                      type="email"
-                      [(ngModel)]="userEmail"
-                      name="userEmail"
-                      required
-                    />
-                  </mat-form-field>
-                </div>
-              </div>
-            </form>
-          </div>
-          <div class="modal-footer justify-content-center">
-            <button
-              [disabled]="!user.valid"
-              (click)="submitUserForm()"
-              class="btn mr-5"
-              data-dismiss="modal"
-            >
-              VALIDER
-            </button>
-            <button
-              mat-raised-button
-              type="button"
-              class="btn btn-danger"
-              data-dismiss="modal"
-            >
-              Annuler
-            </button>
-          </div>
+
+      <ng-container *ngIf="indicateurs?.length; else emptyKpis">
+        <div class="table-responsive">
+          <table class="table table--click">
+            <thead>
+            <tr>
+              <th>Intitulé de l'indicateur</th>
+              <th class="ta-right">Ouvrir</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let indicateur of indicateurs"
+                [routerLink]="['/metric/indicateurs', indicateur.id]">
+              <td>{{ indicateur.name }}</td>
+              <td class="ta-right">
+                <i class="material-icons">chevron_right</i>
+              </td>
+            </tr>
+            </tbody>
+          </table>
         </div>
-      </div>
-    </div>
-  
-    <!-- end modal ajout user -->
-  
-    <div
-      class="modal fade"
-      id="userDeleteFromStructureModal"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="myModalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-md" style="z-index: 1041">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h4 class="modal-title">Retirer de la structure</h4>
-          </div>
-          <div class="modal-body">
-            <div class="row">
-              <div class="col-md-12 text-center">
-                <p>
-                  Etes-vous sûr(e) de vouloir retirer cet utilisateur de la
-                  structure ?
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer justify-content-center">
-            <button
-              mat-raised-button
-              type="button"
-              class="btn"
-              (click)="retirerUser()"
-              data-dismiss="modal"
-            >
-              Valider
-            </button>
-            <button
-              mat-raised-button
-              type="button"
-              class="btn btn-danger"
-              data-dismiss="modal"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  
-    <div
-      class="modal fade col-md-12"
-      id="addModalUserForm"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="myModalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-fade modal-lg" style="z-index: 1041">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h4 class="modal-title" style="color: #ff6600">
-              Sélectionnez les utilisateurs à ajouter
-            </h4>
-            <button
-              mat-button
-              type="button"
-              class="close"
-              data-dismiss="modal"
-              aria-hidden="true"
-            >
-              <i class="material-icons">clear</i>
-            </button>
-          </div>
-          <div class="modal-body">
-            <div
-              class="form-grformGroupoup bmd-form-group is-filled row"
-              [formGroup]="addIndicateurForm"
-            >
-              <div class="row mt-5" style="width: 100%">
-                <div class="col-md-12">
-                  <ng-multiselect-dropdown
-                    [settings]="usersdropdownSettings"
-                    [data]="usersForms"
-                    [formControl]="addIndicateurForm.controls['usersToAdd']"
-                    [disabled]="desactiverUserAdd"
-                    required
-                    style="width: 100%"
-                  >
-                  </ng-multiselect-dropdown>
-                </div>
-              </div>
-            </div>
-          </div>
-  
-          <div class="modal-footer justify-content-center">
-            <button
-              mat-raised-button
-              type="button"
-              class="btn btn-success"
-              [disabled]="!addIndicateurForm.valid"
-              (click)="addUsers(addIndicateurForm.value)"
-              data-dismiss="modal"
-            >
-              Valider
-            </button>
-            <button
-              mat-raised-button
-              type="button"
-              class="btn btn-danger"
-              data-dismiss="modal"
-            >
-              Annuler
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  
+      </ng-container>
+
+      <ng-template #emptyKpis>
+        <div class="empty">Aucun indicateur.</div>
+      </ng-template>
+    </article>
+
+  </section>
+
+</div>
+
+<!-- Réutilise tes modals existants (rôles, suppression, ajout). -->
+<!-- #userModal, #userDeleteFromStructureModal, #addModalUserForm -->

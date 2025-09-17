@@ -38,6 +38,11 @@ import { MatNativeDateModule } from "@angular/material/core";
 import { MatDatepickerModule } from "@angular/material/datepicker";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
+import { MatIconModule } from "@angular/material/icon";
+import { MatButtonModule } from "@angular/material/button";
+import { MatSortModule } from "@angular/material/sort";
+import { MatPaginatorModule } from "@angular/material/paginator";
+import { MatTableModule } from "@angular/material/table";
 
 @NgModule({
   declarations: [
@@ -68,7 +73,13 @@ import { MatInputModule } from "@angular/material/input";
     NgMultiSelectDropDownModule.forRoot(),
 
     DataTablesModule.forRoot(),
-
+   MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule
   //     MatDatepickerModule,
   // MatNativeDateModule,
   // MatFormFieldModule,

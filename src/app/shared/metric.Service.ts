@@ -8,10 +8,10 @@ import { CookieService } from "ngx-cookie-service";
 @Injectable()
 export class metricService {
   //prod
-  // serverURL = "https://apis.jambars.orange-sonatel.com/metric/";
+   serverURL = "https://apis.jambars.orange-sonatel.com/metric/";
 
   // local
-  serverURL = "http://127.0.0.1:3009/";
+ // serverURL = "http://127.0.0.1:3009/";
   //serverURL =environment.serverURLMETRIC;
 
   currentUser: any;

@@ -1,8 +1,46 @@
-.scrollable-div {
-  max-height: 500px; /* Ajustez la hauteur maximale de votre div */
-  max-width: 100%; /* Ajustez la largeur maximale de votre div */
-  overflow-x: auto; /* Scroll horizontal si nécessaire */
-  overflow-y: auto; /* Scroll vertical si nécessaire */
-  border: 1px solid #ddd; /* Optionnel : Ajoute une bordure pour visualiser le conteneur */
-  padding: 10px; /* Optionnel : Ajoute du padding pour espacer le contenu */
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
 }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+
+.filter-field {
+  width: 280px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.clickable { cursor: pointer; }
+.clickable:hover { text-decoration: underline; }
+
+.loading-center {
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid rgba(0,0,0,.15);
+  border-top-color: rgba(255,102,0,1);
+  border-radius: 50%;
+  animation: sp 0.9s linear infinite;
+}
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* Bootstrap modal z-index helpers (au cas où) */
+.modal-backdrop { z-index: 1040; }
+.modal { z-index: 1050; }

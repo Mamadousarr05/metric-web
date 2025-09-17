@@ -298,6 +298,8 @@ this.getRolesUserConnect();
   updateSaisie(saisieId, suiviMensuel: any) {
     suiviMensuel.jambarUsers = this.jambarUsers;
     suiviMensuel.initiateurPA = this.userConnected;
+    suiviMensuel.userAction = this.currentUser.email;
+    
 
     console.log("File::",this.formDataFiles)
 //return;
@@ -337,7 +339,7 @@ this.getRolesUserConnect();
       suiviMensuel.TAO = this.TAO;
       suiviMensuel.auteur = this.userConnected.id;
       this.formDataFiles.append("suiviMensuel", JSON.stringify(suiviMensuel));
-
+console.log("DOnnées:::",this.formDataFiles)
       this.metricService
         .patch("saisies/with-relation", saisieId, this.formDataFiles)
         .subscribe(

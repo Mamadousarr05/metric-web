@@ -2,214 +2,172 @@
   <div class="col-md-8 text-left">
     <nav style="--bs-breadcrumb-divider: '>'" aria-label="dark breadcrumb">
       <ol class="breadcrumb breadcrumb-dark">
-        <li class="breadcrumb-item">
-          <a routerLink="/metric/indicateurs">METRIC</a>
-        </li>
-        <li class="breadcrumb-item active text-white" aria-current="page">
-          Structures
-        </li>
+        <li class="breadcrumb-item"><a routerLink="/metric/indicateurs">METRIC</a></li>
+        <li class="breadcrumb-item active text-white" aria-current="page">Structures</li>
       </ol>
     </nav>
   </div>
+
+  <!-- Boutons -->
   <div class="col-md-4 text-right">
-    <button
-      class="btn btn-outline-primary"
-      data-toggle="modal"
-      data-target="#addAnimateurModal"
-    >
-      <span><i class="material-icons">update</i> Animateurs</span>
+    <button class="btn btn-outline-primary" type="button"
+            data-toggle="modal" data-target="#addAnimateurModal">
+      <span><i class="material-icons">group_add</i> Animateurs</span>
     </button>
-    <button
-      class="btn btn-outline-primary"
-      data-toggle="modal"
-      data-target="#StructureEnMasseModal"
-    >
-      <span><i class="material-icons">update</i> Structures</span>
+
+    <button class="btn btn-outline-primary" type="button"
+            data-toggle="modal" data-target="#StructureEnMasseModal">
+      <span><i class="material-icons">upload_file</i> Structures</span>
     </button>
   </div>
 </div>
 
 <div class="container-fluid">
   <div class="col-md-12">
-    <div class="card">
-      <div class="card-header card-header-icon card-header-warning">
-        <div class="card-icon">
-          <i class="material-icons">work</i>
-        </div>
+    <div class="table-card">
+      <div class="toolbar">
+        <h4 class="m-0">Structures</h4>
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Rechercher</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Sigle, nom, type, parent…" />
+        </mat-form-field>
       </div>
-      <div class="col-md-8 ml-auto mr-auto scrollable-div">
-        <google-chart
-          (ready)="onSNTChartReady($event)"
-          #chart
-          [title]="'hbjnk'"
-          [type]="type"
-          [data]="sonatelTableData"
-          [options]="options"
-          [height]="height"
-          id="chart_div"
-        >
-        </google-chart>
-      </div>
-    </div>
 
-    <div
-      class="card"
-      *ngFor="let externeTableData of externesTableData; let i = index"
-    >
-      <div class="card-header card-header-icon card-header-warning">
-        <div class="card-icon">
-          <i class="material-icons">work</i>
-        </div>
+      <div *ngIf="loadingTable" class="loading-center">
+        <div class="spinner"></div>
+        <div class="mt-2">Chargement…</div>
       </div>
-      <div class="col-md-8 ml-auto mr-auto scrollable-div">
-        <google-chart
-          (ready)="onExterneChartReady($event,  i)"
-          [title]="'hbjnk'"
-          [type]="type"
-          [data]="externeTableData"
-          [options]="options"
-          [height]="height"
-          id="chart_div{{ i }}"
-        >
-        </google-chart>
-      </div>
-    </div>
-  </div>
 
-  <!-- Classic Modal Chargement Structure de DRPS-->
-  <div
-    class="modal fade col-md-12"
-    id="StructureEnMasseModal"
-    tabindex="-1"
-    role="dialog"
-    aria-labelledby="myModalLabel"
-    aria-hidden="true"
-  >
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title" style="color: rgb(255, 136, 0)">
-            Structure en masse
-          </h4>
-          <button
-            mat-button
-            type="button"
-            class="close"
-            data-dismiss="modal"
-            aria-hidden="true"
-          >
-            <i class="material-icons">clear</i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="row">
-            <div class="col-md-12" style="text-align: center">
-              <!-- <div>
-               <span style="cursor: pointer; color: rgb(255, 136, 0)"
-                 ><b>TemplateCouverture</b></span
-               >
-             </div> -->
-              <input
-                type="file"
-                #file
-                id="input-file-now"
-                (change)="onFileSelected($event)"
-                class="btn btn-sm"
-              />
-              <button class="btn btn-large" (click)="uploadFile()">
-                Charger
+      <div *ngIf="!loadingTable">
+        <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z1 full-width">
+
+          <!-- Sigle -->
+          <ng-container matColumnDef="sigle">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Sigle</th>
+            <td mat-cell *matCellDef="let row" (click)="openDetails(row)" class="clickable">
+              {{ row.sigle }}
+            </td>
+          </ng-container>
+
+          <!-- Nom -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+            <td mat-cell *matCellDef="let row" (click)="openDetails(row)" class="clickable">
+              {{ row.name }}
+            </td>
+          </ng-container>
+
+          <!-- Type -->
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+            <td mat-cell *matCellDef="let row">{{ row.type }}</td>
+          </ng-container>
+
+          <!-- Parent -->
+          <ng-container matColumnDef="parentSigle">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Parent</th>
+            <td mat-cell *matCellDef="let row">{{ row.parentSigle }}</td>
+          </ng-container>
+
+          <!-- Enfants -->
+          <ng-container matColumnDef="childrenCount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Enfants</th>
+            <td mat-cell *matCellDef="let row">{{ row.childrenCount }}</td>
+          </ng-container>
+
+          <!-- Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+            <td mat-cell *matCellDef="let row" class="text-right">
+              <button mat-icon-button color="primary" (click)="openDetails(row)" matTooltip="Voir détails">
+                <mat-icon>open_in_new</mat-icon>
               </button>
-              <!-- <br />
-             <hr />
-             <br /> -->
-            </div>
-          </div>
-        </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <mat-paginator [pageSize]="10" [pageSizeOptions]="[5,10,25,50]"></mat-paginator>
       </div>
     </div>
   </div>
 
-  <!-- Ajout animateur Modal -->
-  <div
-    class="modal fade col-md-12"
-    id="addAnimateurModal"
-    tabindex="-1"
-    role="dialog"
-    aria-labelledby="myModalLabel"
-    aria-hidden="true"
-  >
-    <div class="modal-dialog modal-fade">
+  <!-- Modal : Ajouter des animateurs -->
+  <div class="modal fade" id="addAnimateurModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document"><!-- modal-lg si besoin -->
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title" style="color: #ff6600">
-            Choisir la structure à animer
-          </h4>
-          <button
-            mat-button
-            type="button"
-            class="close"
-            data-dismiss="modal"
-            aria-hidden="true"
-          >
-            <i class="material-icons">clear</i>
+          <h4 class="modal-title" style="color:#ff6600">Choisir la structure à animer</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+            <span aria-hidden="true">&times;</span>
           </button>
         </div>
+
         <div class="modal-body">
-          <div
-            class="form-grformGroupoup bmd-form-group is-filled"
-            [formGroup]="addAnimateurForm"
-          >
-            <div class="row mt-5">
-              <ng-multiselect-dropdown
-                [placeholder]="'Choisir la structure à animer'"
-                [settings]="structuresdropdownSettings"
-                [data]="structures"
-                [formControl]="addAnimateurForm.controls['structures']"
-                (onSelect)="onStructureSelect($event)"
-                (onDeSelect)="onStructureDeSelect($event)"
-                required
-                class="text-center"
-                style="width: 100%"
-              >
-              </ng-multiselect-dropdown>
+          <div [formGroup]="addAnimateurForm">
+            <div class="row mt-3">
+              <div class="col-12">
+               <ng-multiselect-dropdown
+  [placeholder]="'Choisir la structure à animer'"
+  [settings]="structuresdropdownSettings"
+  [data]="structures"                         
+  [formControl]="addAnimateurForm.controls['structures']"
+  (onSelect)="onStructureSelect($event)"
+  (onDeSelect)="onStructureDeSelect($event)"
+  required class="text-center" style="width:100%">
+</ng-multiselect-dropdown>
+
+              </div>
             </div>
-            <div class="row mt-5">
-              <ng-multiselect-dropdown
-                [placeholder]="'choisir les animateurs'"
-                [settings]="animateursdropdownSettings"
-                [data]="structureUsers"
-                [formControl]="addAnimateurForm.controls['animateurs']"
-                [disabled]="desactiverAnimateurs"
-                required
-                style="width: 100%"
-              >
-              </ng-multiselect-dropdown>
+
+            <div class="row mt-4">
+              <div class="col-12">
+                <ng-multiselect-dropdown
+                  [placeholder]="'Choisir les animateurs'"
+                  [settings]="animateursdropdownSettings"
+                  [data]="structureUsers"
+                  [formControl]="addAnimateurForm.controls['animateurs']"
+                  [disabled]="desactiverAnimateurs"
+                  required style="width:100%">
+                </ng-multiselect-dropdown>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="modal-footer justify-content-center">
-          <button
-            mat-raised-button
-            type="button"
-            class="btn btn-success mr-5"
-            [disabled]="!addAnimateurForm.valid"
-            (click)="addAnimateurs(addAnimateurForm.value)"
-            data-dismiss="modal"
-          >
+          <button mat-raised-button type="button" class="btn btn-success mr-3"
+                  [disabled]="!addAnimateurForm.valid"
+                  (click)="addAnimateurs(addAnimateurForm.value)"
+                  data-dismiss="modal">
             Valider
           </button>
-          <button
-            mat-raised-button
-            type="button"
-            class="btn btn-danger"
-            data-dismiss="modal"
-          >
+          <button mat-raised-button type="button" class="btn btn-danger" data-dismiss="modal">
             Annuler
           </button>
         </div>
       </div>
     </div>
   </div>
-  <!--  End Ajout animateur Modal-->
+
+  <!-- Modal : Import structures en masse -->
+  <div class="modal fade" id="StructureEnMasseModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document"><!-- modal-lg si besoin -->
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title" style="color: rgb(255, 136, 0)">Structure en masse</h4>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Fermer">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+
+        <div class="modal-body text-center">
+          <input type="file" id="input-file-now" (change)="onFileSelected($event)" class="btn btn-sm" />
+          <button class="btn btn-primary ml-2" (click)="uploadFile()">Charger</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

@@ -129,76 +129,87 @@ ngOnInit(): void {
     });
   }
 
-  updateChart(): void {
-    if (!this.selectedIndId) {
-      this.barChartData = { labels: [], datasets: [] };
-      return;
-    }
-
-    const serie = getSeriesByIndicateur(this.payload, this.selectedIndId);
-    // unité et libellé indicateur
-    this.currentUnit = serie[0]?.unite ?? '%';
-    const libelle = getIndicateurNameById(this.payload, this.selectedIndId) ?? 'Série';
-
-    // Labels (mois) + 3 métriques
-    const labels = serie.map(s => s.moisId);
-    const valeurs = serie.map(s => s.valeur ?? null);                    // valeurPeriodique
-    const objectifs = serie.map(s => s.objectifPeriodique ?? null);      // objectif
-    const taos = serie.map(s => s.tao ?? null);                          // TAO (calculé)
-
-    // 3 jeux de barres (groupées)
-    const orange='#FF9800';
-    const vert='#16A085';
-    const gris='#dad1d1';
-    const BAR_COLORS = {
-  valeur:  orange,   // orange
-  objectif:vert,  // vert clair
-  tao:     gris, // gris
+updateChart(): void {
+  // Palette simple
+const BAR_COLORS = {
+  valeur:   '#ff8c00',   // orange
+  objectif: '#a5d6a7',   // vert clair
+  taoNull:  '#bdbdbd'    // gris quand pas de TAO
 };
 
 const BORDER_COLORS = {
-  valeur:  orange,
-  objectif:vert,
-  tao:     gris,
+  valeur:   '#e67e00',   // orange plus foncé
+  objectif: '#2e7d32',   // vert foncé
+  taoNull:  '#757575'    // gris foncé
 };
+
+// Couleurs dynamiques pour TAO
+const TAO_OK_BG     = '#2ecc71'; // vert si >= 100
+const TAO_OK_BORDER = '#1b5e20';
+const TAO_KO_BG     = '#ef5350'; // rouge sinon
+const TAO_KO_BORDER = '#b71c1c';
+
+  if (!this.selectedIndId) {
+    this.barChartData = { labels: [], datasets: [] };
+    return;
+  }
+
+  const serie = getSeriesByIndicateur(this.payload, this.selectedIndId);
+
+  this.currentUnit = serie[0]?.unite ?? '%';
+  const libelle = getIndicateurNameById(this.payload, this.selectedIndId) ?? 'Série';
+
+  const labels     = serie.map(s => s.moisId);
+  const valeurs    = serie.map(s => s.valeur ?? null);
+  const objectifs  = serie.map(s => s.objectifPeriodique ?? null);
+  const taos       = serie.map(s => s.tao ?? null);
+
+  // === Couleurs dynamiques pour TAO ===
+  // (null -> gris; >=100 -> vert; sinon -> rouge)
+  const taoBgColors = taos.map(v =>
+    v == null ? BAR_COLORS.taoNull : (v >= 100 ? TAO_OK_BG : TAO_KO_BG)
+  );
+  const taoBorderColors = taos.map(v =>
+    v == null ? BORDER_COLORS.taoNull : (v >= 100 ? TAO_OK_BORDER : TAO_KO_BORDER)
+  );
 
   this.barChartData = {
-  labels,
-  datasets: [
-    {
-      label: `${libelle} - Valeur`,
-      data: valeurs,
-      backgroundColor: BAR_COLORS.valeur,
-      borderColor: BORDER_COLORS.valeur,
-      borderWidth: 1,
-      borderRadius: 6,
-      barThickness: 'flex',
-      maxBarThickness: 36
-    },
-    {
-      label: `Objectif`,
-      data: objectifs,
-      backgroundColor: BAR_COLORS.objectif,
-      borderColor: BORDER_COLORS.objectif,
-      borderWidth: 1,
-      borderRadius: 6,
-      barThickness: 'flex',
-      maxBarThickness: 36
-    },
-    {
-      label: `TAO`,
-      data: taos,
-      backgroundColor: BAR_COLORS.tao,
-      borderColor: BORDER_COLORS.tao,
-      borderWidth: 1,
-      borderRadius: 6,
-      barThickness: 'flex',
-      maxBarThickness: 36
-    }
-  ]
-};
+    labels,
+    datasets: [
+      {
+        label: `${libelle} - Valeur`,
+        data: valeurs,
+        backgroundColor: BAR_COLORS.valeur,
+        borderColor: BORDER_COLORS.valeur,
+        borderWidth: 1,
+        borderRadius: 6,
+        barThickness: 'flex',
+        maxBarThickness: 36
+      },
+      {
+        label: `Objectif`,
+        data: objectifs,
+        backgroundColor: BAR_COLORS.objectif,
+        borderColor: BORDER_COLORS.objectif,
+        borderWidth: 1,
+        borderRadius: 6,
+        barThickness: 'flex',
+        maxBarThickness: 36
+      },
+      {
+        label: `TAO`,
+        data: taos,
+        backgroundColor: taoBgColors,     // << tableau de couleurs
+        borderColor: taoBorderColors,     // << tableau de couleurs
+        borderWidth: 1,
+        borderRadius: 6,
+        barThickness: 'flex',
+        maxBarThickness: 36
+      }
+    ]
+  };
+}
 
-  }
 }
 
 

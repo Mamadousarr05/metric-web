@@ -94,7 +94,7 @@
                 <th class="text-center">Unité</th>
                 <th class="text-center">Périodicité</th>
                 <th
-                *ngIf="sectionViews.metricAdmin"
+                *ngIf="sectionViews.metricAdmin || sectionViews.metricOfms"
                   class="disabled-sorting text-center"
                   style="width: 13%"
                 >
@@ -153,7 +153,7 @@
                   </ng-container>
 
                   <td
-                  *ngIf="sectionViews.metricAdmin"
+                  *ngIf="sectionViews.metricAdmin || sectionViews.metricOfms"
                     class="text-center"
                     style="width: 13%"
                   >

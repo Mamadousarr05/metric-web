@@ -22,7 +22,7 @@
 
 <div class="container-fluid">
   <!-- debut tb structure drps -->
-  <div class="col-md-12">
+  <div class="col-md-12" *ngIf="sectionViews.metricAdmin">
     <div class="card">
       <div class="card-header card-header-primary card-header-icon">
         <div class="card-text">
@@ -168,7 +168,7 @@
   <!-- fin tb structure drps -->
 
   <!-- début tb spéciaux -->
-  <div class="col-md-12" *ngIf="sectionViews.metricAdmin">
+  <div class="col-md-12" *ngIf="sectionViews.metricAdmin || sectionViews.metricAnimateur">
     <div class="card">
       <div class="card-header card-header-primary card-header-icon">
         <div class="card-text">
@@ -190,8 +190,8 @@
                   tableLayout="fixed">
                   <thead>
                     <tr>
-                      <th>Intitulé du Reporting</th>
-                      <th style="width: 15%" class="text-center">Actions</th>
+                      <th style="text-align: center;">Intitulé du Reporting</th>
+                      <th       *ngIf="sectionViews.metricAdmin" style="width: 15%" class="text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -199,11 +199,11 @@
                       <ng-container>
                         <tr>
                           <td
-                            class="text-primary"
+                            class="text-primary" style="text-align: center;"
                             (click)="goTbDetailPage(tb.id)">
                             {{ tb.name }}
                           </td>
-                          <td style="width: 15%" class="text-center">
+                          <td style="width: 15%" class="text-center"  *ngIf="sectionViews.metricAdmin">
                             <button
                               (click)="setTbToUpdate(tb)"
                               data-toggle="modal"

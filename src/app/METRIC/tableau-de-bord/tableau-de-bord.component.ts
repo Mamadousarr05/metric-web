@@ -361,7 +361,7 @@ export class TableauDeBordComponent implements OnInit {
       this.userConnecte.roles.includes("ROLE_ADMIN")
     ) {
       role = "admin";
-    } else if (this.userConnecte.roles.includes("ROLE_METRIC_ANIMATEUR")) {
+    } else if (this.userConnecte.roles.includes("ROLE_METRIC_OFMS")) {
       role = "animateur";
     }
     this.metricService
@@ -382,7 +382,8 @@ export class TableauDeBordComponent implements OnInit {
           let structureAnimee: any = [];
           if (
             this.userConnecte.roles.includes("ROLE_METRIC_ADMIN") ||
-            this.userConnecte.roles.includes("ROLE_ADMIN")
+            this.userConnecte.roles.includes("ROLE_ADMIN")||
+            this.userConnecte.roles.includes("ROLE_METRIC_ANIMATEUR")
           ) {
             structureAnimee = this.userConnectedStructures.find(
               (structure) => structure.sigle == "DRPS"
@@ -546,24 +547,41 @@ export class TableauDeBordComponent implements OnInit {
     this.router.navigate(["metric/tableau-de-bords", tbId]);
   }
 
-  getAllTbs(init = true) {
-    if (init == false) {
-      this.dtTriggerTb = new Subject<any>();
-      this.dtTrigger = new Subject<any>();
-
-    }
-    this.metricService.get(`tableau-de-bords`).subscribe(
-      (res: any) => {
-        this.dtTrigger.next(null);
-        this.tbs = res;
-        console.log("TBS::",this.tbs)
-         //this.dtTriggerTb.next(null);
-      },
-      (err) => {
-        console.log(err);
-      }
-    );
+ getAllTbs(init = true) {
+  if (!init) {
+    this.dtTriggerTb = new Subject<any>();
+    this.dtTrigger = new Subject<any>();
   }
+ // 🔥 Sécurisation — si jamais currentUser est null
+  const roles = this.currentUser?.jambarRoles || [];
+
+  const isAnimateurOfms = roles.includes("ROLE_METRIC_OFMS");
+
+  
+
+  this.metricService.get(`tableau-de-bords`).subscribe(
+    (res: any[]) => {
+      this.dtTrigger.next(null);
+
+      if (isAnimateurOfms) {
+        // 🔥 ne garder que les TB dont le nom contient OFMS
+        this.tbs = res.filter(tb =>
+          tb.name?.toLowerCase().includes('ofms')
+        );
+      } else {
+        // 🔥 admin / manager → renvoi tous
+        this.tbs = res;
+      }
+
+      // Optionnel si tu veux inicialiser DataTable après filtrage
+      // this.dtTriggerTb.next(null);
+    },
+    err => {
+      console.log(err);
+    }
+  );
+}
+
 
   addTableauDeBord(tb: any) {
     const nameWithoutAccent = this.accentDelete(tb.name.toLowerCase());

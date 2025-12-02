@@ -8,11 +8,11 @@ import { CookieService } from "ngx-cookie-service";
 @Injectable()
 export class metricService {
   //prod
-   serverURL = "https://apis.jambars.orange-sonatel.com/metric/";
+  // serverURL = "https://apis.jambars.orange-sonatel.com/metric/";
 
   // local
- // serverURL = "http://127.0.0.1:3009/";
-  //serverURL =environment.serverURLMETRIC;
+  //serverURL = "http://127.0.0.1:3009/";
+  serverURL =environment.serverURLMETRIC;
 
   currentUser: any;
   sectionViews: any;
@@ -154,6 +154,7 @@ export class metricService {
     let sectionViews = new SectionView(
       false,
       false,
+      false,
       false
      
     );
@@ -161,7 +162,9 @@ export class metricService {
     if (roles.includes("ROLE_METRIC_ADMIN")) {
       sectionViews.metricAdmin = true;
     }
-
+ if (roles.includes("ROLE_METRIC_OFMS")) {
+      sectionViews.metricOfms = true;
+    }
     if (roles.includes("ROLE_METRIC_ANIMATEUR")) {
       sectionViews.metricAnimateur = true;
     }

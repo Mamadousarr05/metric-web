@@ -104,7 +104,6 @@ export class DetailsTBComponent implements OnInit {
         res.data.forEach((element: any) => {
           element.nomComplet = element.prenom + " " + element.nom;
           this.jambarsUsers.push(element);
-          console.log("USER NOM :::",element)
         });
       },
       (err) => {

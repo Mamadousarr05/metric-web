@@ -203,6 +203,7 @@ export class IndicateursComponent implements OnInit, OnDestroy {
     if (
       !this.userConnected.roles.includes("ROLE_METRIC_ADMIN") &&
       !this.userConnected.roles.includes("ROLE_ADMIN") &&
+      !this.userConnected.roles.includes("ROLE_METRIC_ANIMATEUR") &&
       !this.userConnected.roles.includes("ROLE_METRIC_BASE")
     ) {
       this.router.navigate(["/"]);

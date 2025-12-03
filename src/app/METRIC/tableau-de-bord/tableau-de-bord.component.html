@@ -22,7 +22,7 @@
 
 <div class="container-fluid">
   <!-- debut tb structure drps -->
-  <div class="col-md-12" *ngIf="sectionViews.metricAdmin">
+  <div class="col-md-12" *ngIf="sectionViews.metricAdmin  || sectionViews.metricOfms">
     <div class="card">
       <div class="card-header card-header-primary card-header-icon">
         <div class="card-text">
@@ -168,7 +168,7 @@
   <!-- fin tb structure drps -->
 
   <!-- début tb spéciaux -->
-  <div class="col-md-12" *ngIf="sectionViews.metricAdmin || sectionViews.metricAnimateur">
+  <div class="col-md-12" *ngIf="sectionViews.metricAdmin || sectionViews.metricOfms">
     <div class="card">
       <div class="card-header card-header-primary card-header-icon">
         <div class="card-text">
